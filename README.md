@@ -38,6 +38,21 @@ kubectl -n chronos get pods
 kubectl -n chronos port-forward svc/intent-engine-frontend 3000:3000
 ```
 
+### Argo CD
+
+Instead of `kubectl apply -k`, let Argo CD sync `k8s/` from `main`:
+
+```sh
+kubectl create namespace argocd
+kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+kubectl create namespace chronos
+kubectl -n chronos create secret docker-registry ghcr \
+  --docker-server=ghcr.io --docker-username=<github-user> --docker-password="$GITHUB_TOKEN"
+kubectl apply -n argocd -f argocd/application.yaml
+```
+
+If this repo is private, register it in Argo CD first (`argocd repo add https://github.com/Chronos-packet-scheduler/deploy.git --username <github-user> --password "$GITHUB_TOKEN"`).
+
 To pick up newly published `latest` images:
 
 ```
