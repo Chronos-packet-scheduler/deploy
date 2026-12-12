@@ -62,8 +62,6 @@ kubectl -n chronos create secret docker-registry ghcr \
 kubectl apply -n argocd -f argocd/application.yaml
 ```
 
-If this repo is private, register it in Argo CD first (`argocd repo add https://github.com/Chronos-packet-scheduler/deploy.git --username <github-user> --password "$GITHUB_TOKEN"`).
-
 To pick up newly published `latest` images:
 
 ```
