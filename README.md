@@ -38,6 +38,17 @@ kubectl -n chronos get pods
 kubectl -n chronos port-forward svc/intent-engine-frontend 3000:3000
 ```
 
+### One-command setup (Argo CD)
+
+`scripts/deploy.sh` installs Argo CD and registers every app: Chronos (`k8s/`), monitoring (Prometheus, Grafana, blackbox exporter) and KubeView. It also creates the ghcr pull secret and the Grafana login. Safe to re-run.
+
+```sh
+GITHUB_USER=<github-user> GITHUB_TOKEN="$GITHUB_TOKEN" scripts/deploy.sh                    # current kubectl context
+GITHUB_USER=<github-user> GITHUB_TOKEN="$GITHUB_TOKEN" scripts/deploy.sh --create-cluster   # create the k3d cluster first
+```
+
+At the end it prints the port-forward commands and logins for every UI. KubeView is at http://localhost:8000 after `kubectl -n kubeview port-forward svc/kubeview 8000:8000`.
+
 ### Argo CD
 
 Instead of `kubectl apply -k`, let Argo CD sync `k8s/` from `main`:
@@ -57,4 +68,17 @@ To pick up newly published `latest` images:
 
 ```
 kubectl -n chronos rollout restart deploy,ds
+```
+
+### Monitoring (Prometheus + Grafana)
+
+Argo CD installs `kube-prometheus-stack` and the blackbox exporter, which health-checks the Chronos services, into the `monitoring` namespace. Create the Grafana login first:
+
+```sh
+kubectl create namespace monitoring
+kubectl -n monitoring create secret generic grafana-admin \
+  --from-literal=admin-user=admin --from-literal=admin-password='<choose-a-password>'
+kubectl apply -n argocd -f argocd/monitoring.yaml
+kubectl -n monitoring port-forward svc/kube-prometheus-stack-grafana 3001:80       # Grafana on http://localhost:3001
+kubectl -n monitoring port-forward svc/kube-prometheus-stack-prometheus 9090:9090  # Prometheus on http://localhost:9090
 ```
