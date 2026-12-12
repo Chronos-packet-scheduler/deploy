@@ -1,0 +1,3 @@
+# Local-only files: registry credentials and image archives
+registries.yaml
+*.tar

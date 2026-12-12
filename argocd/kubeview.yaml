@@ -1,0 +1,32 @@
+# Argo CD Application for KubeView (cluster visualiser, read-only).
+#   kubectl apply -n argocd -f argocd/kubeview.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kubeview
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://code.benco.io/kubeview/deploy/helm
+    chart: kubeview
+    targetRevision: 2.2.1
+    helm:
+      valuesObject:
+        image:
+          tag: 2.2.1
+          pullPolicy: IfNotPresent
+        # ClusterIP only; reach it with kubectl port-forward.
+        loadBalancer:
+          enabled: false
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kubeview
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
