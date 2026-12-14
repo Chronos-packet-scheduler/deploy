@@ -10,6 +10,16 @@ Create k3d cluster:
 k3d cluster create CHRONOS --servers 4 --agents 6
 ```
 
+# Increase the descriptor files limit (on linux like fedora)
+
+```
+sudo tee /etc/sysctl.d/99-inotify.conf << 'EOF'
+fs.inotify.max_user_instances=8192
+fs.inotify.max_user_watches=524288
+EOF
+sudo sysctl --system
+```
+
 ## Registry access
 
 If the packages are private, log in once. Requires personal access token (classic) with the `read:packages` scope
